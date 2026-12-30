@@ -1,0 +1,11 @@
+{
+  "active": true,
+  "question": "Что добавить в следующем обновлении?",
+  "options": [
+    "1. Чат с Джарвисом",
+    "2. Оповещение о новых устройствах",
+    "3. Мини-игры с Джарвисом"
+  ],
+  "form": "https://docs.google.com/forms/d/e/1FAIpQLSdkrAQv3410nsrxXOYWR95RrVZobWAfiO4WIBhDSmxcwWlQjQ/viewform",
+  "field": "entry.1559205632"
+}

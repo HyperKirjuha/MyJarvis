@@ -24,6 +24,7 @@ import voice
 from countdown import Countdown
 from listener import Listener
 from model_fix import Adopter
+from poll_window import PollWindow
 from first_run import SetupWindow, clean_up
 from windows import STYLE, CommandsWindow, MainWindow, SettingsWindow, make_icon
 
@@ -74,7 +75,8 @@ class Jarvis(QObject):
         self.main = MainWindow(self.settings["wake_word"])
         self.options = SettingsWindow(self.settings, lambda word: self.listener.knows_word(word))
         self.commands = CommandsWindow(commands)
-        self.windows = [self.main, self.options, self.commands, self.commands.adder]
+        self.polls = PollWindow()
+        self.windows = [self.main, self.options, self.commands, self.commands.adder, self.polls]
 
         self.main.settings_button.clicked.connect(self.options.bring_up)
         self.main.commands_button.clicked.connect(self.commands.bring_up)
@@ -115,6 +117,8 @@ class Jarvis(QObject):
         self.guard.start(GUARD_EVERY * 1000)
         if not hidden:
             self.main.bring_up()
+        if self.settings["polls"]:
+            self.polls.check()
         self.installer = None  # скачанное обновление: запустится, когда Джарвис закроется
         self.updater = updates.Updater()
         self.updater.ready.connect(self.install_update)
@@ -135,7 +139,8 @@ class Jarvis(QObject):
                 (ear.problem, main.set_problem), (ear.ready, self.on_ready),
                 (ear.notice, self.show_notice), (ear.help_asked, self.commands.bring_up),
                 (ear.timers, self.countdown.set_timers), (ear.thrown, main.show_throw),
-                (ear.model_problem, self.on_model_problem)]
+                (ear.model_problem, self.on_model_problem),
+                (ear.poll_asked, self.polls.ask)]
 
     def start_listener(self):
         for signal, action in self.links():

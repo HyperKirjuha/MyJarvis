@@ -10,6 +10,7 @@ from difflib import SequenceMatcher
 
 import channels
 import closing
+import creator
 import folders
 import keyboard
 import neural
@@ -79,7 +80,8 @@ PHRASES = ["выключи компьютер", "выключение компь
            "нажми энтер", "нажми пробел", "нажми эскейп", "нажми пейдж ап", "нажми пейдж даун",
            "подбрось монетку", "кинь кубик", "я пошёл спать", "выключи мониторы",
            "включи мониторы", "сколько я записываю", "выключи режим записи", "спасибо",
-           "открой первое видео", "открой второе видео", "открой третье видео"]
+           "открой первое видео", "открой второе видео", "открой третье видео",
+           "голосование"]
 # А в длинных командах исправляем отдельные слова: «тайлер на час» -> «таймер на час»
 KEYWORDS = ["таймер", "напомни", "напоминание", "открой", "запусти", "создай", "папку",
             "режим", "начни", "запись", "трансляцию", "компьютер", "выключи", "анекдот",
@@ -120,9 +122,10 @@ class Assistant(MoreSkills, ExtraSkills):
 
     def __init__(self, say, settings=None, notify=lambda text: None,
                  explain=lambda text: None, show_commands=lambda: None, ring=lambda: None,
-                 show_throw=lambda kind, result: 0):
+                 show_throw=lambda kind, result: 0, show_poll=lambda found: None):
         self.speak = say         # возвращает False, если Джарвиса перебили
         self.show_throw = show_throw
+        self.show_poll = show_poll
         self.more_until = 0      # до какого времени следующую команду можно без имени
         self.planned = []        # что сделать чуть позже: (когда, что)
         self.restart_at = None   # когда перезагрузить компьютер
@@ -160,6 +163,7 @@ class Assistant(MoreSkills, ExtraSkills):
             # В вопросе может быть любое слово, поэтому вопросы проверяем раньше всех
             (r"^(найди|найти|поищи|посмотри|узнай)\w* (.*\b)?(в )?интернет\w*", self.search_web),
             (r"^(спроси|спросить|спросите)\b", self.ask_neural),
+            *creator.skills(self),  # только на компьютере создателя
             *self.extra_skills(),
             *self.more_skills(),
             (CLOSE, self.ask_to_close),

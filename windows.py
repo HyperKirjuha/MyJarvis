@@ -552,6 +552,7 @@ class SettingsWindow(Frame):
 
         self.wake = QLineEdit()
         self.autostart = QCheckBox("включать вместе с компьютером")
+        self.polls = QCheckBox("спрашивать моё мнение при запуске")
         self.tray = QCheckBox("прятать в трей (не выключать)")
         self.tray.setChecked(True)
         self.tray.setEnabled(False)
@@ -592,6 +593,7 @@ class SettingsWindow(Frame):
                                      ("Кубик", self.prank_dice))),
                 ("Компьютер", (("«Я пошёл спать»", self.night), ("Диск для новых папок", self.disk),
                                ("Автозапуск с Windows", self.autostart),
+                               ("Показывать голосования", self.polls),
                                ("При закрытии окна", self.tray)))):
             grid.addWidget(make_label(section, CYAN, 16, True), number, 0, 1, 2)
             number += 1
@@ -766,6 +768,7 @@ class SettingsWindow(Frame):
         self.answer_mode.setCurrentIndex(
             max(0, self.answer_mode.findData(self.settings["answer_mode"])))
         self.chime.setChecked(self.settings["chime"])
+        self.polls.setChecked(self.settings["polls"])
         self.city.setText(self.settings["city"])
         self.clip.setKeySequence(QKeySequence(self.settings["clip_keys"]))
         self.shots.setText(self.settings["screenshots"])
@@ -815,6 +818,7 @@ class SettingsWindow(Frame):
             return
         self.settings.update(
             answer_mode=self.answer_mode.currentData(), chime=self.chime.isChecked(),
+            polls=self.polls.isChecked(),
             city=" ".join(self.city.text().split()), clip_keys=clip, screenshots=folder,
             character=self.character.currentData(), twitch=twitch, youtube=youtube,
             my_channel=my_channel, night=self.night.currentData(),

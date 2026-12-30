@@ -35,6 +35,7 @@ DEFAULT_SETTINGS = {
     "service": "gemini",     # какую: gemini, deepseek, openai, grok
     "answer_mode": "fast",   # fast = быстрый ответ, smart = умный
     "chime": True,           # короткий звук после имени
+    "polls": True,           # показывать голосования
     "city": "",              # для погоды; пусто = определить по интернету
     "clip_keys": "Alt+F10",  # мгновенный повтор NVIDIA
     "screenshots": "",       # папка для скриншотов; пусто = «Изображения\\Джарвис»

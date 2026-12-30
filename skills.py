@@ -7,6 +7,7 @@ import requests
 
 import browser
 import keyboard
+import poll
 import russian_time as rt
 import screenshots
 import weather
@@ -63,6 +64,7 @@ HELP = [
     ("«я пошёл спать»", "выключает звук и усыпляет компьютер, см. настройки"),
     ("«перезагрузи компьютер»", "спросит «Точно?»; за 10 секунд можно сказать «отмени»"),
     ("«выключи компьютер»", "сначала спросит «Точно?»"),
+    ("«голосование»", "выбрать, что добавить в Джарвиса"),
     ("«что ты умеешь?»", "этот список")]
 
 SHORT_HELP = ("Я открываю и закрываю программы, управляю браузером, музыкой и громкостью, "
@@ -82,6 +84,8 @@ class MoreSkills:
 
     def more_skills(self):
         return [
+            (r"^((открой|покажи|включи|запусти) )?(голосовани\w*)$|^(хочу )?проголосова\w*$",
+             self.open_poll),
             (r"\bнов\w+ вкладк|\b(открой|создай) вкладк", self.key_in_browser("ctrl+t")),
             (r"\bзакр\w+ (эту |текущую )?вкладк", self.key_in_browser("ctrl+w")),
             (r"\b(следующ\w+|друг\w+) вкладк", self.key_in_browser("ctrl+tab")),
@@ -297,6 +301,20 @@ class MoreSkills:
     def why_not_pressed():
         return "В своих окнах я клавиши не нажимаю" if keyboard.in_own_window() \
             else "Windows не дала нажать клавиши в этой программе"
+
+    # --- Голосование ---
+
+    def open_poll(self, command):
+        def show(result):
+            state, found = result
+            if state == "open":
+                self.show_poll(found)
+                self.say("Открываю голосование")
+            else:
+                self.say({"voted": "Ты уже проголосовал, спасибо",
+                          "none": "Сейчас голосований нет",
+                          "offline": "Нет интернета, голосование не открыть"}[state])
+        self.in_background(poll.look, show)
 
     # --- Помощь ---
 

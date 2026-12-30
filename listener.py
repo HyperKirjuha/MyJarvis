@@ -73,6 +73,7 @@ class Listener(QThread):
     understood = Signal(str)      # как Джарвис её понял; пусто, если не понял
     answered = Signal(str)        # что Джарвис ответил
     help_asked = Signal()         # попросили показать список команд
+    poll_asked = Signal(object)   # попросили открыть голосование
     timers = Signal(list, bool)   # когда сработают таймеры и включён ли режим игры
     notice = Signal(str)          # напоминание, которое надо показать возле часов
     ready = Signal(list, list)    # названия программ и голосов
@@ -168,7 +169,7 @@ class Listener(QThread):
             self.assistant = Assistant(self.say, self.settings, self.notice.emit,
                                        self.problem.emit, self.help_asked.emit,
                                        lambda: voice.ring(self.settings["volume"]),
-                                       self.show_throw)
+                                       self.show_throw, self.poll_asked.emit)
             self.use_voice()
             self.use_model()
             self.ready.emit(sorted(p.name for p in self.assistant.programs),
